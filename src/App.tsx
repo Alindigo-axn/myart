@@ -2,12 +2,14 @@ import { Suspense, lazy, useCallback, useEffect, useState, type ComponentType } 
 import { flushSync } from "react-dom";
 import { COLLECTION, type Design } from "./library/collection";
 import { Library } from "./library/Library";
-import { music } from "./library/music";
 import { Viewer } from "./library/Viewer";
 
 const Intro = lazy(() => import("./library/Intro"));
 
 type Opened = { design: Design; Page: ComponentType };
+
+/** The disc the film closes into, and the one in the middle on arrival. */
+const FIRST = "heat-drinks";
 
 const fromHash = () => COLLECTION.find((d) => d.id === location.hash.slice(1));
 
@@ -20,7 +22,7 @@ const change = (update: () => void) => {
 
 export default function App() {
   const [opened, setOpened] = useState<Opened | null>(null);
-  const [selected, setSelected] = useState<string | null>(fromHash()?.id ?? COLLECTION.at(-1)?.id ?? null);
+  const [selected, setSelected] = useState<string | null>(fromHash()?.id ?? FIRST);
   const [failed, setFailed] = useState(false);
   // The film plays on arrival at the collection, not on a link to one design.
   const [film, setFilm] = useState(
@@ -71,12 +73,6 @@ export default function App() {
   useEffect(() => {
     document.title = opened ? `${opened.design.title} | Коллекция дизайнов` : "Коллекция дизайнов";
   }, [opened]);
-
-  // Music belongs to the collection; an open design has the room to itself.
-  useEffect(() => {
-    if (opened) music.pause();
-    else if (!film) music.play();
-  }, [opened, film]);
 
   const close = useCallback(() => {
     location.hash = "";

@@ -182,11 +182,11 @@ export function springStep(x: number, v: number, target: number, omega: number, 
   return [x, v]
 }
 
-/** Where a released drag comes to rest: about a fifth of a second of the flick, at most three slides on. */
+/** Where a released drag comes to rest: about a fifth of a second of the flick, at most two slides on, so that three designs never come round to the same one. */
 export function releaseTarget(pos: number, velocity: number, n: number, loop: boolean): number {
   const here = Math.round(pos)
   let t = Math.round(pos + velocity * 0.2)
-  t = Math.min(Math.max(t, here - 3), here + 3)
+  t = Math.min(Math.max(t, here - 2), here + 2)
   return loop ? t : Math.min(Math.max(t, 0), n - 1)
 }
 

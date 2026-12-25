@@ -1,4 +1,0 @@
-/* The ground is the film's own, so there are no bars around it. The strip at
-   the foot is for the button back to the collection. */
-.film-page { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; height: 100svh; padding-bottom: 72px; background: #f4f3f0; }
-.film-page video { display: block; width: 100%; max-height: 100%; }

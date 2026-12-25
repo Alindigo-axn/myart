@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import film from "@/designs/film/film.mp4";
+import film from "./film.mp4";
 import "./intro.css";
-import { music } from "./music";
 
 /* The film on arrival. Its last shot is not in the file but done here: red
    shapes fill the window and close into the disc that is really lying in the
@@ -14,8 +13,8 @@ const FILLED = 0.6;
 const CLOSE = 1;
 const LANDED = 1.95;
 const GONE = 2.3;
-/** Angle of the shapes in the disc's own picture, so the two match. */
-const PRINTED = 221.9;
+/** Angle at which the shapes come to rest on the disc. */
+const REST = 221.9;
 
 const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const ease = (x: number) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
@@ -49,7 +48,6 @@ export default function Intro({ onReveal, onDone }: Props) {
       });
     };
     for (const e of touches) window.addEventListener(e, wake, { passive: true });
-    void music.prepare().catch(() => {});
     v.play().catch(() => {
       if (!alive) return;
       v.muted = true;
@@ -73,8 +71,6 @@ export default function Intro({ onReveal, onDone }: Props) {
         revealed = true;
         v.style.visibility = "hidden";
         el.parentElement!.dataset.open = "";
-        // The track goes on by itself from the same second.
-        music.play(v.currentTime, () => (v.muted = true));
         calls.current.onReveal();
       }
       const W = innerWidth;
@@ -92,11 +88,12 @@ export default function Intro({ onReveal, onDone }: Props) {
       const squeeze = disc ? 1 + (disc.width / disc.height - 1) * k : 1;
       el.style.width = el.style.height = `${2 * r}px`;
       el.style.transform = `translate(${x - r}px, ${y - r}px) scaleX(${squeeze})`;
-      el.style.background = `conic-gradient(from ${PRINTED + turn - (1 - k) * 110 + (t < CLOSE ? t * 20 : 20)}deg, #dc121a 0 90deg, #ff3b2f 0 180deg, #b50d14 0 270deg, #ff5a1f 0)`;
+      el.style.background = `conic-gradient(from ${REST + turn - (1 - k) * 110 + (t < CLOSE ? t * 20 : 20)}deg, #dc121a 0 90deg, #ff3b2f 0 180deg, #b50d14 0 270deg, #ff5a1f 0)`;
       el.style.opacity = String(1 - seg(t, LANDED, GONE));
       if (t >= GONE) {
         cancelAnimationFrame(frame);
-        window.setTimeout(() => calls.current.onDone(), 1800);
+        // The sound of the film fades out in the file itself; the collection is silent.
+        window.setTimeout(() => calls.current.onDone(), 1900);
       }
     };
     frame = requestAnimationFrame(run);

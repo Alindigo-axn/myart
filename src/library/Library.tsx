@@ -1,7 +1,6 @@
-import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DiscCascadeCarousel, { type DiscCascadeItem } from "@/components/ui/disc-cascade-carousel";
-import { music } from "./music";
 import type { Design } from "./collection";
 
 type Props = {
@@ -37,9 +36,12 @@ export function Library({ designs, selected, failed, onSelect, onOpen }: Props) 
       })),
     [discs],
   );
-  const [quiet, setQuiet] = useState(music.muted);
   // A design can be on the line twice, so the place is kept, not the design.
-  const [index, setIndex] = useState(() => Math.max(0, discs.findIndex((d) => d.id === selected)));
+  // It starts on a copy in the middle, with discs waiting on both sides.
+  const [index, setIndex] = useState(() => {
+    const own = Math.max(0, designs.findIndex((d) => d.id === selected));
+    return own + designs.length * Math.floor(discs.length / designs.length / 2);
+  });
   const current = discs[index];
   const go = useCallback(
     (i: number) => {
@@ -91,27 +93,15 @@ export function Library({ designs, selected, failed, onSelect, onOpen }: Props) 
         className="lib"
         footer={
           <>
-              <p className="dcc-sr">{current.text}</p>
-              {failed && <p className="lib-text" role="alert">Не загрузилось. Проверьте интернет и нажмите ещё раз.</p>}
-              <button type="button" className="lib-open" onClick={() => onOpen(current.id)}>
-                Открыть
-                <ArrowUpRight size={20} aria-hidden />
-              </button>
+            <p className="dcc-sr">{current.text}</p>
+            {failed && <p className="lib-text" role="alert">Не загрузилось. Проверьте интернет и нажмите ещё раз.</p>}
+            <button type="button" className="lib-open" onClick={() => onOpen(current.id)}>
+              Открыть
+              <ArrowUpRight size={20} aria-hidden />
+            </button>
           </>
         }
       />
-      <button
-        type="button"
-        className="lib-quiet"
-        aria-label="Музыка"
-        aria-pressed={!quiet}
-        onClick={() => {
-          music.muted = !quiet;
-          setQuiet(!quiet);
-        }}
-      >
-        {quiet ? <VolumeX size={20} aria-hidden /> : <Volume2 size={20} aria-hidden />}
-      </button>
     </main>
   );
 }
