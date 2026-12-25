@@ -22,6 +22,7 @@ export default function Intro({ onReveal, onDone }: Props) {
 
   useEffect(() => {
     const v = video.current!;
+    const root = v.parentElement!;
     const mistOf = vapour(mist.current!);
     let frame = 0;
     let alive = true;
@@ -63,14 +64,16 @@ export default function Intro({ onReveal, onDone }: Props) {
           mistOf!.draw(0, 0);
           v.style.visibility = "hidden";
         }
-        v.parentElement!.dataset.open = "";
+        else root.style.background = getComputedStyle(root).backgroundColor;
+        root.dataset.open = "";
         calls.current.onReveal();
       }
       const t = (now - start) / 1000;
       const p = Math.min(1, t / GONE);
       if (steam) mistOf!.draw(p, t);
       else {
-        v.style.opacity = String(1 - p);
+        // Without WebGL the whole picture melts away at once.
+        root.style.opacity = String((1 - p) ** 1.5);
         v.style.filter = `blur(${p * 24}px)`;
       }
       if (p >= 1) {
