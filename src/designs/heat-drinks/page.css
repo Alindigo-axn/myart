@@ -1,0 +1,5 @@
+/* What the template got from Tailwind's reset in its own project. */
+.heat-page { font-size: 16px; line-height: 1.5; }
+.heat-page :is(h1, h2) { font-size: inherit; }
+/* Room under the last row for the button back to the collection. */
+.heat-page .mit-foot { padding-bottom: 84px; }

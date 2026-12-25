@@ -1,0 +1,23 @@
+/* Tailwind for the designs written with it. Its
+   global reset is left out, because it would reach designs that have styles
+   of their own; a design that expects it wraps its page in <div class="tw">. */
+@layer theme, base, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./designs";
+
+@layer base {
+  .tw {
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .tw, .tw *, .tw ::before, .tw ::after { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  .tw :is(h1, h2, h3, h4) { font-size: inherit; font-weight: inherit; }
+  .tw :is(ul, ol, menu) { list-style: none; }
+  .tw a { color: inherit; text-decoration: inherit; }
+  .tw :is(img, svg, video, canvas) { display: block; vertical-align: middle; }
+  .tw :is(img, video) { max-width: 100%; height: auto; }
+  .tw :is(button, input, select, textarea) { font: inherit; letter-spacing: inherit; color: inherit; background: transparent; border-radius: 0; }
+}

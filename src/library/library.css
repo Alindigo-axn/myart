@@ -1,0 +1,71 @@
+body { margin: 0; background: #0b0b0d; }
+.lib-wait { position: fixed; inset: 0; z-index: 500; background: #f4f3f0; }
+
+.lib { --color-background: #17171a; --color-primary: #ecebe7; }
+
+.lib-quiet { position: fixed; z-index: 5; right: clamp(12px, 3vw, 40px); top: clamp(12px, 2.4vw, 32px); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(17, 17, 19, 0.55); color: #ecebe7; cursor: pointer; }
+.lib-quiet:hover { background: #2a2a2f; }
+.lib-quiet:focus-visible { outline: 2px solid #ecebe7; outline-offset: 3px; }
+
+/* Under the chosen disc. */
+.lib-text { margin: 0 0 16px; font: 16px/1.45 "Golos Text Variable", system-ui, sans-serif; text-wrap: balance; }
+.lib-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 4px;
+  background: #ecebe7;
+  color: #111;
+  font: 600 16px/1 "Golos Text Variable", system-ui, sans-serif;
+  cursor: pointer;
+}
+.lib-open:hover { background: #fff; }
+.lib-open:focus-visible { outline: 2px solid #ecebe7; outline-offset: 3px; }
+.lib-open svg { transition: transform 0.3s ease; }
+.lib-open:hover svg { transform: translate(3px, -3px); }
+
+/* Over an open design, in the corner pages leave free. */
+.lib-back {
+  position: fixed;
+  z-index: 1000;
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff3dc;
+  color: #21160a;
+  font: 600 15px/1 "Golos Text Variable", system-ui, sans-serif;
+  cursor: pointer;
+}
+.lib-back:hover { background: #fff; }
+.lib-back:focus-visible { outline: 3px solid #21160a; box-shadow: 0 0 0 6px #fff; }
+
+/* The cover grows to the whole window, then lifts off the design. */
+.lib-curtain {
+  position: fixed;
+  z-index: 999;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  view-transition-name: cover;
+  animation: lib-lift 0.7s ease 0.65s forwards;
+}
+@keyframes lib-lift { to { opacity: 0; visibility: hidden; } }
+::view-transition-group(cover) { animation-duration: 0.6s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(cover), ::view-transition-new(cover) { width: 100%; height: 100%; object-fit: cover; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lib-open svg { transition: none; }
+  .lib-curtain { display: none; }
+}

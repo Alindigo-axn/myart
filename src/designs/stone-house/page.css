@@ -1,0 +1,4 @@
+/* Keeps the invitation to listen clear of the button back to the collection. */
+@media (min-width: 768px) {
+  .stone-house .sh-invitation { margin-bottom: 28px; }
+}
