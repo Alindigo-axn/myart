@@ -1,40 +1,32 @@
 import { useEffect, useRef, useState } from "react";
 import film from "./film.mp4";
 import "./intro.css";
+import { vapour } from "./vapour";
 
-/* The film on arrival. Its last shot is not in the file but done here: red
-   shapes fill the window and close into the disc that is really lying in the
-   middle of the collection, so the picture leaves the film through the disc. */
+/* The film on arrival. Its last picture turns into vapour, and the collection
+   is already standing underneath. */
 
-/** Second of the film at which the red shapes take over. */
-const HANDOVER = 28.32;
-/** Seconds from there: filled, start closing, on the disc, gone. */
-const FILLED = 0.6;
-const CLOSE = 1;
-const LANDED = 1.95;
-const GONE = 2.3;
-/** Angle at which the shapes come to rest on the disc. */
-const REST = 221.9;
-
-const seg = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
-const ease = (x: number) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
+/** Second of the film at which the picture starts to go: a downbeat. */
+const HANDOVER = 28.6;
+/** Seconds until nothing is left. The sound of the file fades as long. */
+const GONE = 2.2;
 
 type Props = { onReveal: () => void; onDone: () => void };
 
 export default function Intro({ onReveal, onDone }: Props) {
   const video = useRef<HTMLVideoElement>(null);
-  const shapes = useRef<HTMLDivElement>(null);
+  const mist = useRef<HTMLCanvasElement>(null);
   const [closing, setClosing] = useState(false);
   const calls = useRef({ onReveal, onDone });
   calls.current = { onReveal, onDone };
 
   useEffect(() => {
     const v = video.current!;
-    const el = shapes.current!;
+    const mistOf = vapour(mist.current!);
     let frame = 0;
     let alive = true;
     let start = -1;
-    let revealed = false;
+    let steam = false;
 
     /* Browsers refuse sound until the page has been touched. Then the film
        starts without it, and the first click, tap or key anywhere brings it. */
@@ -65,41 +57,32 @@ export default function Intro({ onReveal, onDone }: Props) {
         if (v.currentTime < HANDOVER && !v.ended) return;
         start = now;
         setClosing(true);
-      }
-      const t = (now - start) / 1000;
-      if (!revealed && t >= FILLED) {
-        revealed = true;
-        v.style.visibility = "hidden";
-        el.parentElement!.dataset.open = "";
+        // The same picture is drawn before the film is hidden, so nothing blinks.
+        steam = mistOf?.take(v) ?? false;
+        if (steam) {
+          mistOf!.draw(0, 0);
+          v.style.visibility = "hidden";
+        }
+        v.parentElement!.dataset.open = "";
         calls.current.onReveal();
       }
-      const W = innerWidth;
-      const H = innerHeight;
-      const full = Math.hypot(W, H) * 0.52;
-      const disc = document.querySelector(".dcc-slide[data-active] .dcc-disc")?.getBoundingClientRect();
-      const idle = document.querySelector(".dcc-slide[data-active] .dcc-idle");
-      const m = idle ? new DOMMatrix(getComputedStyle(idle).transform) : null;
-      const turn = m ? (Math.atan2(m.b, m.a) * 180) / Math.PI : 0;
-      const k = ease(seg(t, CLOSE, LANDED));
-      // The box round a disc turned in space is a little larger than the disc.
-      const r = t < CLOSE ? ease(seg(t, 0, FILLED)) * full : full + ((disc ? disc.height * 0.465 : full) - full) * k;
-      const x = W / 2 + (disc ? disc.left + disc.width / 2 - W / 2 : 0) * k;
-      const y = H / 2 + (disc ? disc.top + disc.height / 2 - H / 2 : 0) * k;
-      const squeeze = disc ? 1 + (disc.width / disc.height - 1) * k : 1;
-      el.style.width = el.style.height = `${2 * r}px`;
-      el.style.transform = `translate(${x - r}px, ${y - r}px) scaleX(${squeeze})`;
-      el.style.background = `conic-gradient(from ${REST + turn - (1 - k) * 110 + (t < CLOSE ? t * 20 : 20)}deg, #dc121a 0 90deg, #ff3b2f 0 180deg, #b50d14 0 270deg, #ff5a1f 0)`;
-      el.style.opacity = String(1 - seg(t, LANDED, GONE));
-      if (t >= GONE) {
+      const t = (now - start) / 1000;
+      const p = Math.min(1, t / GONE);
+      if (steam) mistOf!.draw(p, t);
+      else {
+        v.style.opacity = String(1 - p);
+        v.style.filter = `blur(${p * 24}px)`;
+      }
+      if (p >= 1) {
         cancelAnimationFrame(frame);
-        // The sound of the film fades out in the file itself; the collection is silent.
-        window.setTimeout(() => calls.current.onDone(), 1900);
+        calls.current.onDone();
       }
     };
     frame = requestAnimationFrame(run);
     return () => {
       alive = false;
       cancelAnimationFrame(frame);
+      mistOf?.end();
       v.removeEventListener("error", leave);
       for (const e of touches) window.removeEventListener(e, wake);
     };
@@ -108,7 +91,7 @@ export default function Intro({ onReveal, onDone }: Props) {
   return (
     <div className="in" data-closing={closing}>
       <video ref={video} src={film} playsInline preload="auto" aria-label="Ролик: сайт для напитков HEAT собирают из одного запроса" />
-      <div className="in-shapes" ref={shapes} aria-hidden="true" />
+      <canvas className="in-mist" ref={mist} aria-hidden="true" />
       {!closing && (
         <div className="in-tools">
           <button type="button" onClick={() => { calls.current.onReveal(); calls.current.onDone(); }}>Пропустить</button>

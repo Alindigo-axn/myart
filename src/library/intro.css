@@ -1,21 +1,12 @@
 .in { position: fixed; inset: 0; z-index: 500; overflow: hidden; background: #f4f3f0; }
-/* While the shapes close, the collection underneath shows and can be used. */
+/* While the picture evaporates, the collection underneath shows and can be used. */
 .in[data-open] { background: none; pointer-events: none; }
 .in video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.in-shapes { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; }
+.in-mist { position: absolute; inset: 0; width: 100%; height: 100%; }
 .in-tools { position: absolute; right: 18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .in-tools button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: rgba(17, 17, 17, 0.78); color: #fff; font: 600 15px/1 "Golos Text Variable", sans-serif; cursor: pointer; }
 .in-tools button:hover { background: #111; }
 .in-tools button:focus-visible { outline: 3px solid #1f5bff; outline-offset: 2px; }
 
-/* The other discs roll in around the one the film closed into. */
-.lib-enter .dcc-slide:not([data-active]) { animation: lib-roll 1s cubic-bezier(0.2, 0.9, 0.25, 1) 1s backwards; }
-.lib-enter .dcc-slide[data-active] ~ .dcc-slide { animation-name: lib-roll-right; }
-.lib-enter :is(.dcc-nav, .dcc-head, .dcc-foot, .dcc-ctl, .dcc-frame) { animation: lib-show 0.7s ease 1.5s backwards; }
-@keyframes lib-roll { from { translate: -90vw 40vh; rotate: -160deg; } }
-@keyframes lib-roll-right { from { translate: 90vw -40vh; rotate: 160deg; } }
-@keyframes lib-show { from { opacity: 0; } }
-
 /* The button stays put: it is the same one under every disc. */
 .lib .dcc-foot.dcc-in { animation: none; }
-.lib-enter .lib .dcc-foot.dcc-in { animation: lib-show 0.7s ease 1.5s backwards; }

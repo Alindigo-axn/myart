@@ -8,7 +8,7 @@ const Intro = lazy(() => import("./library/Intro"));
 
 type Opened = { design: Design; Page: ComponentType };
 
-/** The disc the film closes into, and the one in the middle on arrival. */
+/** The disc in the middle on arrival. */
 const FIRST = "heat-drinks";
 
 const fromHash = () => COLLECTION.find((d) => d.id === location.hash.slice(1));
@@ -28,7 +28,8 @@ export default function App() {
   const [film, setFilm] = useState(
     () => !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-  const [entrance, setEntrance] = useState<"waiting" | "now" | "past">(film ? "waiting" : "past");
+  // Under the film the collection stands ready, but out of reach.
+  const [covered, setCovered] = useState(film);
 
   // The address decides what is shown, so Back and shared links work.
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function App() {
       }
       setSelected(design.id);
       setFilm(false);
-      setEntrance("past");
+      setCovered(false);
       setFailed(false);
       try {
         const { default: Page } = await design.load();
@@ -63,13 +64,6 @@ export default function App() {
     };
   }, []);
 
-  // The entrance of the discs belongs to that one moment, not to later moves.
-  useEffect(() => {
-    if (entrance !== "now") return;
-    const rest = window.setTimeout(() => setEntrance("past"), 2800);
-    return () => window.clearTimeout(rest);
-  }, [entrance]);
-
   useEffect(() => {
     document.title = opened ? `${opened.design.title} | Коллекция дизайнов` : "Коллекция дизайнов";
   }, [opened]);
@@ -81,7 +75,7 @@ export default function App() {
   if (opened) return <Viewer key={opened.design.id} {...opened} onClose={close} />;
   return (
     <>
-      <div className={entrance === "now" ? "lib-enter" : undefined} inert={entrance === "waiting"}>
+      <div inert={covered}>
     <Library
       designs={COLLECTION}
       selected={selected}
@@ -96,7 +90,7 @@ export default function App() {
       </div>
       {film && (
         <Suspense fallback={<div className="lib-wait" />}>
-          <Intro onReveal={() => setEntrance("now")} onDone={() => setFilm(false)} />
+          <Intro onReveal={() => setCovered(false)} onDone={() => setFilm(false)} />
         </Suspense>
       )}
     </>
