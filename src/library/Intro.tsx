@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import film from "@/designs/film/film.mp4";
 import "./intro.css";
-import { music } from "./music";
 
 /* The film on arrival. Its last shot is not in the file but done here: red
    shapes fill the window and close into the disc that is really lying in the
    middle of the collection, so the picture leaves the film through the disc. */
 
 /** Second of the film at which the red shapes take over. */
-const HANDOVER = 26.7;
+const HANDOVER = 28.32;
 /** Seconds from there: filled, start closing, on the disc, gone. */
 const FILLED = 0.6;
 const CLOSE = 1;
@@ -49,7 +48,6 @@ export default function Intro({ onReveal, onDone }: Props) {
       });
     };
     for (const e of touches) window.addEventListener(e, wake, { passive: true });
-    void music.prepare().catch(() => {});
     v.play().catch(() => {
       if (!alive) return;
       v.muted = true;
@@ -73,8 +71,6 @@ export default function Intro({ onReveal, onDone }: Props) {
         revealed = true;
         v.style.visibility = "hidden";
         el.parentElement!.dataset.open = "";
-        // The track goes on by itself from the same second.
-        music.play(v.currentTime, () => (v.muted = true));
         calls.current.onReveal();
       }
       const W = innerWidth;
@@ -96,8 +92,8 @@ export default function Intro({ onReveal, onDone }: Props) {
       el.style.opacity = String(1 - seg(t, LANDED, GONE));
       if (t >= GONE) {
         cancelAnimationFrame(frame);
-        // The last chord of the film rings on for a moment.
-        window.setTimeout(() => calls.current.onDone(), 1800);
+        // The sound of the film fades out in the file itself; the collection is silent.
+        window.setTimeout(() => calls.current.onDone(), 1900);
       }
     };
     frame = requestAnimationFrame(run);

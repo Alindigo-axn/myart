@@ -2,7 +2,6 @@ import { Suspense, lazy, useCallback, useEffect, useState, type ComponentType } 
 import { flushSync } from "react-dom";
 import { COLLECTION, type Design } from "./library/collection";
 import { Library } from "./library/Library";
-import { music } from "./library/music";
 import { Viewer } from "./library/Viewer";
 
 const Intro = lazy(() => import("./library/Intro"));
@@ -71,12 +70,6 @@ export default function App() {
   useEffect(() => {
     document.title = opened ? `${opened.design.title} | Коллекция дизайнов` : "Коллекция дизайнов";
   }, [opened]);
-
-  // Music belongs to the collection; an open design has the room to itself.
-  useEffect(() => {
-    if (opened) music.pause();
-    else if (!film) music.play();
-  }, [opened, film]);
 
   const close = useCallback(() => {
     location.hash = "";

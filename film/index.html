@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><title>Ролик</title>
-<!-- The film up to second 26.7, 1920 x 1080. After that the site takes over:
+<!-- The film up to second 28.32, 1920 x 1080. After that the site takes over:
      src/library/Intro.tsx closes the red shapes into the disc. draw(t) puts the frame for second t on screen; open
      the page to watch it, or step draw() from outside to film it. -->
 <style>
@@ -99,18 +99,20 @@ const CAM=[[10.35,-600,-547,2.7],[11.0,0,-30,.84],[12.5,0,-20,.87],[12.75,0,0,1.
 function cam(t){let i=0;while(i<CAM.length-2&&t>CAM[i+1][0])i++;const a=CAM[i],b=CAM[i+1],k=io(g(t,a[0],b[0]));const z=Math.exp(mix(Math.log(a[3]),Math.log(b[3]),k));return[mix(a[1],b[1],k),mix(a[2],b[2],k),z]}
 const layers=q($('dro'),':scope>.dr'),arts=[...$('art').children],bigs=q(s,'.big'),dots=q($('ic'),'i'),fr=q($('w'),'.fr'),rows=q($('dd'),'.row'),mods=q($('mu'),'.md');
 let cw=0;
-// The cut follows the track. Each pair: second of the scenes as written below,
-// second of the film. 80 bpm: a bar is 3 s, the snare falls on .75 and 2.25,
-// the drop is at 12, and from there the bass hits as listed in BASS.
-const CUT=[[0,0],[.6,.375],[3.45,3],[3.9,3.75],[4.55,4.5],[4.95,4.95],[7.05,7.35],[7.62,8.25],[8.35,9],[9.05,9.75],[10.35,11.25],[10.6,11.75],[10.85,12],[11.1,12.2],[11.3,12.5625],[11.65,13.125],[11.95,13.45],[12.62,13.875],[13.08,14.4375],[13.47,15],[14.08,15.5625],[14.9,16.125],[15.32,16.5],[15.65,16.65],[16.95,17.25],[17.38,17.4375],[18.3,18],[18.75,18.5625],[19.72,19.125],[20.1,19.5],[20.55,19.875],[21.1,20.25],[21.62,20.4375],[22.4,21],[22.9,21.28],[23.2,21.5625],[23.55,21.875],[23.92,22.125],[24.3,22.5],[24.75,22.875],[25.05,23.4375],[25.45,23.8],[25.75,24],[26.05,24.5625],[26.58,25.125],[27.35,26.7]];
-const BASS=[];for(let b=12;b<27;b+=3)for(const d of[0,.5625,1.125,1.875,2.4375])BASS.push(b+d);
+// The cut follows the track: 109 bpm, the film starts on a downbeat. Each pair:
+// second of the scenes as written below, beat of the film. Beats 0 to 10 are
+// four on the floor, 18 is the clap before the silence, 20 is the drop, and
+// 50.5 to 52 the fill that throws the picture into the red.
+const BEAT=60/109;
+const CUT=[[0,0],[.6,.5],[3.45,7.5],[3.76,8],[4.1,8.6],[4.55,10.15],[4.95,10.9],[4.96,12],[7.05,16.4],[7.2,16.75],[7.45,17.3],[7.62,18],[7.75,18.2],[8.35,18.8],[9.05,19.3],[10.35,19.5],[10.6,19.75],[10.85,20],[11.1,20.35],[11.5,21],[11.85,22],[12.2,22.6],[12.5,23.75],[12.62,24],[12.95,24.7],[13.08,25],[13.35,25.7],[13.47,26],[13.72,26.4],[14.08,27],[14.62,28.4],[14.9,29],[15.32,30],[15.65,30.5],[16.95,32.4],[17.38,33],[17.75,33.5],[18.3,34],[18.95,35],[19.4,35.5],[19.72,36],[20.1,37],[20.55,37.7],[21.1,38.5],[21.65,39],[22.42,40],[22.9,40.5],[23.2,41],[23.55,41.6],[23.92,42],[24.3,43],[24.75,44],[25.05,45],[25.45,45.65],[25.75,46],[26.2,46.8],[26.58,48],[26.95,48.6],[27.35,28.32/BEAT]].map(([a,b])=>[a,b*BEAT]);
+const KICK=[];for(let b=0;b<=10;b++)KICK.push([b,.012]);KICK.push([18,.02]);for(let b=20;b<52;b++)KICK.push([b,b%4?.018:.028]);for(const b of[50.5,51.5])KICK.push([b,.02]);KICK.sort((a,b)=>a[0]-b[0]);
 const warp=t=>{let i=0;while(i<CUT.length-2&&t>CUT[i+1][1])i++;const[a,x]=CUT[i],[b,y]=CUT[i+1];return a+(b-a)*g(t,x,y)};
-window.draw=t=>{scene(warp(t));const h=BASS.filter(b=>b<=t).pop();s.style.transform=`scale(${1+(h===undefined?0:.026*Math.exp(-(t-h)/.1))})`};
+window.draw=t=>{scene(warp(t));const h=KICK.filter(k=>k[0]*BEAT<=t+1e-3).pop();s.style.transform=`scale(${1+(h?h[1]*Math.exp(-(t-h[0]*BEAT)/.1):0)})`};
 const scene=t=>{
  // 1-2: windows inside windows
  const on1=t<3.72;show($('dro'),on1);
  if(on1){const R=.42,u=g(t,.6,3.45)*7,fl=Math.min(6,Math.floor(u)),p=fl+mix(u-fl,io(u-fl),.8);
-  layers.forEach((l,i)=>{let k=R**(i-p);if(i==1&&t<.6)k=R*out(g(t,.05,.5));const v=k>.012&&k<1/R*1.15;l.style.visibility=v?'visible':'hidden';l.style.transform=`scale(${k})`;l.style.borderRadius=i?`${mix(70,0,g(k,.82,1))}px`:0})}
+  layers.forEach((l,i)=>{let k=R**(i-p);if(i==1&&t<.6)k=R*out(g(t,.05,.5));const v=k>.012&&k<1/R*1.15;l.style.visibility=v?'visible':'hidden';l.style.transform=`scale(${k})`;l.style.borderRadius=i?`${mix(70,0,g(k,.82,1))}px`:0})}else layers.forEach(l=>show(l,0));
  // 3: colour steps back to the edges
  const on3=t>2.2&&t<4.95;show($('art'),on3);
  if(on3){const p=g(t,.6,3.45)*7,k=t<3.45?.42**(7-(()=>{const f=Math.min(6,Math.floor(p));return f+mix(p-f,io(p-f),.8)})()):1;$('art').style.transform=`scale(${k})`;
@@ -165,5 +167,5 @@ const scene=t=>{
  show($('cu'),t>4.7&&t<27.3);css($('cu'),{transform:`translate(${mix(a[1],b[1],e)}px,${mix(a[2],b[2],e)+(t>5.9&&t<7.1?Math.sin(t*5)*10:0)}px) scale(${1-Math.max(0,pr)*.14})`});
 };
 window.ready=Promise.all([document.fonts.load('600 30px Golos','Аa'),document.fonts.load('800 30px Golos','Аa'),document.fonts.load('700 30px Oswald','A'),img.decode(),...q(s,'img').map(i=>i.decode())]).then(()=>{draw(0);return 1});
-if(!location.search)ready.then(()=>{const z=()=>s.style.zoom=Math.min(innerWidth/1920,innerHeight/1080);z();onresize=z;let t0=performance.now();(function f(n){draw(Math.max(0,(n-t0)/1000)%26.7);requestAnimationFrame(f)})(t0)});
+if(!location.search)ready.then(()=>{const z=()=>s.style.zoom=Math.min(innerWidth/1920,innerHeight/1080);z();onresize=z;let t0=performance.now();(function f(n){draw(Math.max(0,(n-t0)/1000)%28.32);requestAnimationFrame(f)})(t0)});
 </script></body></html>
