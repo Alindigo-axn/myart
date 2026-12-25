@@ -11,7 +11,7 @@
 /* The other discs roll in around the one the film closed into. */
 .lib-enter .dcc-slide:not([data-active]) { animation: lib-roll 1s cubic-bezier(0.2, 0.9, 0.25, 1) 1s backwards; }
 .lib-enter .dcc-slide[data-active] ~ .dcc-slide { animation-name: lib-roll-right; }
-.lib-enter :is(.dcc-nav, .dcc-head, .dcc-foot, .dcc-ctl, .dcc-frame) { animation: lib-show 0.7s ease 1.5s backwards; }
+.lib-enter :is(.dcc-nav, .dcc-head, .dcc-foot, .dcc-ctl, .dcc-frame, .lib-quiet) { animation: lib-show 0.7s ease 1.5s backwards; }
 @keyframes lib-roll { from { translate: -90vw 40vh; rotate: -160deg; } }
 @keyframes lib-roll-right { from { translate: 90vw -40vh; rotate: 160deg; } }
 @keyframes lib-show { from { opacity: 0; } }

@@ -3,6 +3,9 @@ body { margin: 0; background: #0b0b0d; }
 
 .lib { --color-background: #17171a; --color-primary: #ecebe7; }
 
+.lib-quiet { position: fixed; z-index: 5; right: clamp(12px, 3vw, 40px); top: clamp(12px, 2.4vw, 32px); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(17, 17, 19, 0.55); color: #ecebe7; cursor: pointer; }
+.lib-quiet:hover { background: #2a2a2f; }
+.lib-quiet:focus-visible { outline: 2px solid #ecebe7; outline-offset: 3px; }
 
 /* Under the chosen disc. */
 .lib-text { margin: 0 0 16px; font: 16px/1.45 "Golos Text Variable", system-ui, sans-serif; text-wrap: balance; }
