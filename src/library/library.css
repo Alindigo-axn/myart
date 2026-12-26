@@ -25,6 +25,28 @@ body { margin: 0; background: #0b0b0d; }
 .lib-open svg { transition: transform 0.3s ease; }
 .lib-open:hover svg { transform: translate(3px, -3px); }
 
+/* Who made these: beside the arrows on a phone, above them where the discs
+   come down into the left corner. */
+.lib-by {
+  position: fixed;
+  z-index: 5;
+  left: clamp(16px, 3.6vw, 44px);
+  bottom: clamp(16px, 3.6vw, 44px);
+  display: grid;
+  align-content: center;
+  min-height: 44px;
+  color: #a9a8a3;
+  font: 13px/1.4 "Golos Text Variable", system-ui, sans-serif;
+  text-decoration: none;
+  text-shadow: 0 0 6px #0b0b0d, 0 0 2px #0b0b0d;
+}
+@media (min-width: 721px) {
+  .lib-by { left: auto; right: clamp(16px, 3.6vw, 44px); bottom: calc(clamp(16px, 3.6vw, 44px) + 56px); text-align: right; }
+}
+.lib-by span { color: #ecebe7; }
+.lib-by:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.lib-by:focus-visible { outline: 2px solid #ecebe7; outline-offset: 4px; border-radius: 2px; }
+
 /* Over an open design, in the corner pages leave free. */
 .lib-back {
   position: fixed;

@@ -102,6 +102,10 @@ export function Library({ designs, selected, failed, onSelect, onOpen }: Props) 
           </>
         }
       />
+      <a className="lib-by" href="https://t.me/aimaxn" target="_blank" rel="noopener">
+        автор дизайнов
+        <span>@aimaxn в telegram</span>
+      </a>
     </main>
   );
 }
